@@ -34,7 +34,10 @@
 
       <form id="authForm" class="space-y-3">
         <input id="authEmail" type="email" required placeholder="Your email" class="w-full px-4 py-2.5 rounded-2xl border border-[#e8d5cb] text-sm focus:outline-none focus:border-[#e58972]" />
-        <input id="authPass" type="password" required minlength="4" placeholder="Password (4+ chars)" class="w-full px-4 py-2.5 rounded-2xl border border-[#e8d5cb] text-sm focus:outline-none focus:border-[#e58972]" />
+        <div class="relative">
+          <input id="authPass" type="text" required minlength="4" placeholder="Password (4+ chars)" class="w-full px-4 pr-10 py-2.5 rounded-2xl border border-[#e8d5cb] text-sm focus:outline-none focus:border-[#e58972]" />
+          <button type="button" data-toggle-pass="authPass" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#8c736b] hover:text-[#3d312e]"><i data-lucide="eye" class="w-4 h-4"></i></button>
+        </div>
         <p id="authErr" class="hidden text-xs font-bold text-[#d64a4a]"></p>
         <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-full bg-[#e58972] hover:bg-[#d9775f] text-white text-sm font-bold transition-colors">Log In</button>
         <button type="button" id="forgotBtn" class="w-full text-center text-xs font-bold text-[#8c736b] hover:text-[#e58972] pt-1">Forgot Password?</button>
@@ -43,7 +46,10 @@
       <form id="resetForm" class="hidden space-y-3">
         <p class="text-xs font-bold text-[#5c4842]">Create a new password:</p>
         <input id="resetEmail" type="email" required placeholder="Your email" class="w-full px-4 py-2.5 rounded-2xl border border-[#e8d5cb] text-sm focus:outline-none focus:border-[#e58972]" />
-        <input id="resetNewPass" type="password" required minlength="4" placeholder="New password (4+ chars)" class="w-full px-4 py-2.5 rounded-2xl border border-[#e8d5cb] text-sm focus:outline-none focus:border-[#e58972]" />
+        <div class="relative">
+          <input id="resetNewPass" type="text" required minlength="4" placeholder="New password (4+ chars)" class="w-full px-4 pr-10 py-2.5 rounded-2xl border border-[#e8d5cb] text-sm focus:outline-none focus:border-[#e58972]" />
+          <button type="button" data-toggle-pass="resetNewPass" class="absolute right-3 top-1/2 -translate-y-1/2 text-[#8c736b] hover:text-[#3d312e]"><i data-lucide="eye" class="w-4 h-4"></i></button>
+        </div>
         <p id="resetErr" class="hidden text-xs font-bold text-[#d64a4a]"></p>
         <button type="submit" class="w-full py-3 rounded-full bg-[#5d916b] text-white text-sm font-bold">Reset Password</button>
         <button type="button" id="backToLoginBtn" class="w-full text-center text-xs font-bold text-[#8c736b]">Back to Log In</button>
@@ -431,7 +437,14 @@
     document.getElementById('logoutBtn').onclick = async () => {
       await api('/api/logout', { method: 'POST' });
       document.getElementById('settingsModal').classList.add('hidden');
-      checkAuth();
+  
+    document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
+      btn.onclick = () => {
+        const inp = document.getElementById(btn.dataset.togglePass);
+        inp.type = inp.type === 'text' ? 'password' : 'text';
+      };
+    });
+    checkAuth();
     };
 
     let stream = null;
