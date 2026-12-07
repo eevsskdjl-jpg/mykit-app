@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MyKit — Closet, Footwear, Watches, Library & Stationery</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif; background: #fffcfb; color: #3d312e; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Auth Screen -->
+  <div id="authView" class="hidden flex-1 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white border border-[#f2e6df] rounded-3xl p-6 shadow-sm space-y-5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-[#f4a28c] text-white flex items-center justify-center">
+          <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg text-[#3d312e]">MyKit</h1>
+          <p class="text-xs text-[#8c736b]">Your private closet, footwear, watches & more</p>
+        </div>
+      </div>
+
+      <div class="flex bg-[#f7ede7] p-1 rounded-full">
+        <button id="tabLogin" class="flex-1 py-1.5 rounded-full text-xs font-bold bg-white text-[#3d312e]">Log In</button>
+        <button id="tabRegister" class="flex-1 py-1.5 rounded-full text-xs font-bold text-[#8c736b]">Create Account</button>
+      </div>
+
+      <form id="authForm" class="space-y-3">
+        <input id="authEmail" type="email" required placeholder="Your email" class="w-full px-4 py-2.5 rounded-2xl border border-[#e8d5cb] text-sm focus:outline-none focus:border-[#e58972]" />
+        <input id="authPass" type="password" required minlength="4" placeholder="Password (4+ chars)" class="w-full px-4 py-2.5 rounded-2xl border border-[#e8d5cb] text-sm focus:outline-none focus:border-[#e58972]" />
+        <p id="authErr" class="hidden text-xs font-bold text-[#d64a4a]"></p>
+        <button type="submit" id="authSubmitBtn" class="w-full py-3 rounded-full bg-[#e58972] hover:bg-[#d9775f] text-white text-sm font-bold transition-colors">Log In</button>
+        <button type="button" id="forgotBtn" class="w-full text-center text-xs font-bold text-[#8c736b] hover:text-[#e58972] pt-1">Forgot Password?</button>
+      </form>
+
+      <form id="resetForm" class="hidden space-y-3">
+        <p class="text-xs font-bold text-[#5c4842]">Create a new password:</p>
+        <input id="resetEmail" type="email" required placeholder="Your email" class="w-full px-4 py-2.5 rounded-2xl border border-[#e8d5cb] text-sm focus:outline-none focus:border-[#e58972]" />
+        <input id="resetNewPass" type="password" required minlength="4" placeholder="New password (4+ chars)" class="w-full px-4 py-2.5 rounded-2xl border border-[#e8d5cb] text-sm focus:outline-none focus:border-[#e58972]" />
+        <p id="resetErr" class="hidden text-xs font-bold text-[#d64a4a]"></p>
+        <button type="submit" class="w-full py-3 rounded-full bg-[#5d916b] text-white text-sm font-bold">Reset Password</button>
+        <button type="button" id="backToLoginBtn" class="w-full text-center text-xs font-bold text-[#8c736b]">Back to Log In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="mainView" class="hidden flex-1 flex flex-col">
+    <header class="sticky top-0 z-30 bg-[#fffcfb]/95 backdrop-blur border-b border-[#f3e9e3]">
+      <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="w-8 h-8 rounded-full bg-[#f4a28c] text-white flex items-center justify-center">
+            <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
+          </div>
+          <span class="font-extrabold text-[#3d312e] text-base">MyKit</span>
+        </div>
+
+        <nav class="hidden md:flex items-center gap-1 bg-[#f7ede7] p-1 rounded-full">
+          <button data-tab="clothes" class="nav-btn px-3 py-1 rounded-full text-xs font-bold">Closet</button>
+          <button data-tab="footwear" class="nav-btn px-3 py-1 rounded-full text-xs font-bold">Footwear</button>
+          <button data-tab="watches" class="nav-btn px-3 py-1 rounded-full text-xs font-bold">Watches</button>
+          <button data-tab="books" class="nav-btn px-3 py-1 rounded-full text-xs font-bold">Library</button>
+          <button data-tab="stationery" class="nav-btn px-3 py-1 rounded-full text-xs font-bold">Stationery</button>
+        </nav>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="openSettingsBtn" class="p-2 rounded-full bg-[#f7ede7] text-[#5c4842] hover:bg-[#efe0d7]" title="Try-On Settings & Account">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
+          <button id="openAddBtn" class="px-3.5 py-1.5 rounded-full bg-[#e58972] hover:bg-[#d9775f] text-white text-xs font-bold inline-flex items-center gap-1">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Add</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="md:hidden border-t border-[#f3e9e3] px-2 py-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar bg-[#fffcfb]">
+        <button data-tab="clothes" class="nav-btn px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap">Closet</button>
+        <button data-tab="footwear" class="nav-btn px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap">Footwear</button>
+        <button data-tab="watches" class="nav-btn px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap">Watches</button>
+        <button data-tab="books" class="nav-btn px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap">Library</button>
+        <button data-tab="stationery" class="nav-btn px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap">Stationery</button>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-3xl w-full mx-auto px-2 sm:px-4 py-3">
+      <div id="appRoot"></div>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#3d312e]/35 backdrop-blur-xs sm:p-4">
+    <div class="bg-[#fffcfb] rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#f2e6df] p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-extrabold text-base text-[#3d312e]">Your Try-On & Account</h2>
+          <p id="settingsEmail" class="text-xs text-[#8c736b]"></p>
+        </div>
+        <button id="closeSettingsBtn" class="p-1.5 rounded-full text-[#8c736b] hover:bg-[#f7ede7]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-[#5c4842]">1. Your Full-Body Photo (for Model Outfits)</label>
+        <label for="modelPhotoInput" class="flex flex-col items-center justify-center border-2 border-dashed border-[#e8d5cb] rounded-2xl p-3 cursor-pointer bg-white">
+          <img id="modelPhotoPreview" src="" alt="" class="hidden max-h-36 rounded-xl object-contain mb-1.5" />
+          <span class="text-xs font-bold text-[#e58972]">Tap to upload a clear full-body photo</span>
+          <input id="modelPhotoInput" type="file" accept="image/*" class="hidden" />
+        </label>
+      </div>
+
+      <div class="space-y-1.5">
+        <label for="hfTokenInput" class="block text-xs font-bold text-[#5c4842]">2. Your Free Hugging Face Token</label>
+        <input id="hfTokenInput" type="password" placeholder="hf_..." class="w-full px-3.5 py-2.5 rounded-2xl border border-[#e8d5cb] text-xs focus:outline-none focus:border-[#e58972]" />
+        <p class="text-[11px] text-[#8c736b]">Each friend uses their own free token from huggingface.co/settings/tokens.</p>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button id="saveSettingsBtn" class="flex-1 py-2.5 rounded-full bg-[#5d916b] text-white text-xs font-bold">Save Settings</button>
+        <button id="logoutBtn" class="px-4 py-2.5 rounded-full bg-[#f7ede7] text-[#5c4842] text-xs font-bold">Log Out</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Photo Modal -->
+  <div id="addModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#3d312e]/35 backdrop-blur-xs sm:p-4">
+    <div class="bg-[#fffcfb] rounded-t-3xl sm:rounded-3xl max-w-md w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-[#f2e6df] p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-extrabold text-base text-[#3d312e]">Add Photo</h2>
+          <p class="text-xs text-[#8c736b]">Snap or upload—I'll guess what it is and you confirm.</p>
+        </div>
+        <button id="closeAddBtn" class="p-1.5 rounded-full text-[#8c736b] hover:bg-[#f7ede7]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" id="openSelfieBtn" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-3 rounded-2xl text-xs font-bold bg-[#3d312e] text-white">
+          <i data-lucide="user-check" class="w-4 h-4"></i><span>Selfie</span>
+        </button>
+        <button type="button" id="openCameraBtn" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-3 rounded-2xl text-xs font-bold bg-[#e58972] text-white">
+          <i data-lucide="camera" class="w-4 h-4"></i><span>Camera</span>
+        </button>
+        <label for="photoInput" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-3 rounded-2xl text-xs font-bold bg-[#f7ede7] text-[#5c4842] cursor-pointer">
+          <i data-lucide="image-plus" class="w-4 h-4"></i><span>Upload</span>
+        </label>
+      </div>
+
+      <div id="cameraViewWrap" class="hidden flex-col items-center bg-[#3d312e] rounded-2xl p-3">
+        <div class="relative w-full">
+          <video id="cameraVideo" autoplay playsinline muted class="w-full max-h-56 rounded-xl object-cover bg-black"></video>
+          <div id="selfieCountdown" class="hidden absolute inset-0 flex items-center justify-center bg-black/35 rounded-xl text-white text-4xl font-extrabold"></div>
+        </div>
+        <canvas id="cameraCanvas" class="hidden"></canvas>
+        <div class="w-full flex items-center justify-between gap-2 mt-3">
+          <button type="button" id="capturePhotoBtn" class="flex-1 px-4 py-2 rounded-xl text-xs font-bold bg-white text-[#3d312e]">Capture</button>
+          <button type="button" id="timerCaptureBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#e58972] text-white">3s Timer</button>
+          <button type="button" id="stopCameraBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-[#5c4842] text-white">Close</button>
+        </div>
+      </div>
+
+      <label for="photoInput" class="flex flex-col items-center justify-center border-2 border-dashed border-[#e8d5cb] rounded-2xl p-4 cursor-pointer bg-white">
+        <div id="photoPreviewWrap" class="hidden w-full flex-col items-center">
+          <img id="photoPreviewImg" src="" alt="Preview" class="max-h-40 rounded-xl object-contain mb-1.5" />
+          <span class="text-xs text-[#8c736b]">Tap to replace</span>
+        </div>
+        <div id="photoPlaceholder" class="text-center py-3 text-xs font-bold text-[#5c4842]">Take a photo or choose from your device</div>
+        <input id="photoInput" type="file" accept="image/*" class="hidden" />
+      </label>
+
+      <div id="guessBox" class="hidden rounded-2xl bg-[#f3f8f4] border border-[#cde3d2] p-4 space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p id="guessHeadline" class="text-sm font-extrabold text-[#2f4b37]"></p>
+            <p id="guessDetail" class="text-xs text-[#55705c]"></p>
+          </div>
+          <button type="button" id="toggleCorrectBtn" class="text-xs font-bold text-[#4d7c59] underline">Change</button>
+        </div>
+        <div id="correctionPanel" class="hidden pt-2 border-t border-[#d8eadc] flex flex-wrap gap-1.5"></div>
+        <button type="button" id="confirmSaveBtn" class="w-full py-2.5 rounded-full text-xs font-bold bg-[#5d916b] text-white">Yes, Save It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Try-On Result / Regenerate Modal -->
+  <div id="tryonModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-[#3d312e]/40 backdrop-blur-xs sm:p-4">
+    <div class="bg-[#fffcfb] rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 space-y-4 border border-[#f2e6df]">
+      <div class="flex items-center justify-between">
+        <h3 id="tryonTitle" class="font-extrabold text-sm text-[#3d312e] truncate pr-2">Complete Outfit</h3>
+        <button id="closeTryonBtn" class="p-1.5 rounded-full text-[#8c736b] hover:bg-[#f7ede7]"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="tryonBody" class="aspect-[3/4] max-h-96 mx-auto bg-[#f7f5f3] rounded-2xl overflow-hidden flex items-center justify-center"></div>
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[11px] text-[#8c736b]">Don't like it? Tap Regenerate</span>
+        <button id="regenTryonBtn" class="px-5 py-2.5 rounded-full bg-[#3d312e] text-white text-xs font-bold inline-flex items-center gap-1.5">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Regenerate</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#3d312e] text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    const OPTIONS = [
+      { id: 'top', label: 'Top / Shirt', cat: 'clothes', sub: 'top' },
+      { id: 'bottom', label: 'Pants / Bottom', cat: 'clothes', sub: 'bottom' },
+      { id: 'dupatta', label: 'Dupatta / Scarf', cat: 'clothes', sub: 'dupatta' },
+      { id: 'layer', label: 'Jacket / Layer', cat: 'clothes', sub: 'layer' },
+      { id: 'footwear', label: 'Footwear / Shoes', cat: 'footwear', sub: 'footwear' },
+      { id: 'watch', label: 'Watch', cat: 'watches', sub: 'watch' },
+      { id: 'book', label: 'Book', cat: 'books', sub: 'book' },
+      { id: 'notebook', label: 'Notebook', cat: 'stationery', sub: 'notebook' },
+      { id: 'pens', label: 'Pens / Markers', cat: 'stationery', sub: 'pens' }
+    ];
+
+    let state = {
+      authMode: 'login',
+      user: null,
+      tab: 'clothes',
+      items: [],
+      uploadedDataUrl: null,
+      guess: null,
+      pendingModelPhoto: null,
+      activeTryonItemId: null
+    };
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Request failed');
+      return data;
+    }
+
+    async function checkAuth() {
+      const me = await api('/api/me');
+      if (!me.logged_in) {
+        document.getElementById('authView').classList.remove('hidden');
+        document.getElementById('mainView').classList.add('hidden');
+      } else {
+        state.user = me;
+        document.getElementById('authView').classList.add('hidden');
+        document.getElementById('mainView').classList.remove('hidden');
+        await loadItems();
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    async function loadItems() {
+      const data = await api('/api/items');
+      state.items = data.items || [];
+      render();
+    }
+
+    function renderGrid(items, emptyText, extraAction) {
+      if (!items.length) {
+        return `<div class="py-16 text-center"><p class="text-sm font-bold text-[#5c4842]">${emptyText}</p><p class="text-xs text-[#8c736b] mt-1">Tap + Add to snap or upload your first photo.</p></div>`;
+      }
+      return `
+        <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+          ${items.map(i => `
+            <div class="relative group pb-2">
+              <button data-action="${extraAction}" data-id="${i.id}" class="block w-full text-left">
+                <div class="aspect-square w-full bg-[#f7f5f3] overflow-hidden">
+                  <img src="${i.img}" alt="${i.name}" class="w-full h-full object-cover" />
+                </div>
+                <p class="mt-1 px-0.5 text-[11px] font-bold text-[#3d312e] truncate">${i.name}</p>
+                ${i.category === 'books' ? `<p class="px-0.5 text-[10px] font-semibold text-[#5d916b]">${i.shelf}</p>` : ''}
+                ${i.category === 'stationery' ? `<p class="px-0.5 text-[10px] font-semibold text-[#8f7cc4]">${i.stock}</p>` : ''}
+              </button>
+              <button data-action="delete-item" data-id="${i.id}" class="absolute top-1 right-1 p-1 rounded-full bg-white/85 text-[#8c736b] hover:text-[#e85d5d]">
+                <i data-lucide="x" class="w-3 h-3"></i>
+              </button>
+            </div>
+          `).join('')}
+        </div>`;
+    }
+
+    function render() {
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.tab === state.tab;
+        b.classList.toggle('bg-white', active);
+        b.classList.toggle('text-[#3d312e]', active);
+        b.classList.toggle('text-[#8c736b]', !active);
+      });
+      const root = document.getElementById('appRoot');
+      const list = state.items.filter(i => i.category === state.tab);
+      if (state.tab === 'clothes') {
+        root.innerHTML = `
+          <div class="mb-3 px-1 flex items-center justify-between gap-2">
+            <button data-action="tryon-random" class="px-4 py-2 rounded-full bg-[#3d312e] text-white text-xs font-bold inline-flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Generate Complete Outfit</span>
+            </button>
+            <span class="text-xs text-[#8c736b]">${state.user?.used_today || 0}/10 today</span>
+          </div>
+          ${renderGrid(list, 'No clothes uploaded yet', 'tryon-item')}`;
+      } else if (state.tab === 'footwear') {
+        root.innerHTML = renderGrid(list, 'No footwear uploaded yet', 'tryon-item');
+      } else if (state.tab === 'watches') {
+        root.innerHTML = renderGrid(list, 'No watches uploaded yet', 'tryon-item');
+      } else if (state.tab === 'books') {
+        root.innerHTML = renderGrid(list, 'No books yet', 'cycle-shelf');
+      } else {
+        root.innerHTML = renderGrid(list, 'No stationery yet', 'cycle-stock');
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    async function runTryOn(itemId = null) {
+      state.activeTryonItemId = itemId;
+      document.getElementById('tryonTitle').textContent = 'Pairing top, bottom, dupatta, footwear & watch...';
+      document.getElementById('tryonBody').innerHTML = `<div class="text-center p-6"><p class="text-xs font-bold text-[#5c4842]">Building complete outfit from your collection...</p><p class="text-[11px] text-[#8c736b] mt-1">Generating real model outfit (~20-30s).</p></div>`;
+      const m = document.getElementById('tryonModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      try {
+        const res = await api('/api/tryon', { method: 'POST', body: JSON.stringify({ garment_id: itemId }) });
+        state.user.used_today = res.used_today;
+        document.getElementById('tryonTitle').textContent = res.label || 'Complete Outfit';
+        document.getElementById('tryonBody').innerHTML = `<img src="${res.image}" class="w-full h-full object-contain" />`;
+        render();
+      } catch (e) {
+        document.getElementById('tryonBody').innerHTML = `<p class="text-xs font-bold text-[#d64a4a] p-4 text-center">${e.message}</p>`;
+      }
+    }
+
+    document.getElementById('tabLogin').onclick = () => {
+      state.authMode = 'login';
+      document.getElementById('authForm').classList.remove('hidden');
+      document.getElementById('resetForm').classList.add('hidden');
+      document.getElementById('forgotBtn').classList.remove('hidden');
+      document.getElementById('authSubmitBtn').textContent = 'Log In';
+      document.getElementById('tabLogin').classList.add('bg-white', 'text-[#3d312e]');
+      document.getElementById('tabRegister').classList.remove('bg-white', 'text-[#3d312e]');
+    };
+    document.getElementById('tabRegister').onclick = () => {
+      state.authMode = 'register';
+      document.getElementById('authForm').classList.remove('hidden');
+      document.getElementById('resetForm').classList.add('hidden');
+      document.getElementById('forgotBtn').classList.add('hidden');
+      document.getElementById('authSubmitBtn').textContent = 'Create Account';
+      document.getElementById('tabRegister').classList.add('bg-white', 'text-[#3d312e]');
+      document.getElementById('tabLogin').classList.remove('bg-white', 'text-[#3d312e]');
+    };
+    document.getElementById('forgotBtn').onclick = () => {
+      document.getElementById('authForm').classList.add('hidden');
+      document.getElementById('resetForm').classList.remove('hidden');
+    };
+    document.getElementById('backToLoginBtn').onclick = () => document.getElementById('tabLogin').click();
+    document.getElementById('authForm').onsubmit = async e => {
+      e.preventDefault();
+      const errEl = document.getElementById('authErr');
+      errEl.classList.add('hidden');
+      try {
+        await api(state.authMode === 'login' ? '/api/login' : '/api/register', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: document.getElementById('authEmail').value,
+            password: document.getElementById('authPass').value
+          })
+        });
+        await checkAuth();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    };
+    document.getElementById('resetForm').onsubmit = async e => {
+      e.preventDefault();
+      const errEl = document.getElementById('resetErr');
+      errEl.classList.add('hidden');
+      try {
+        await api('/api/forgot-password', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: document.getElementById('resetEmail').value,
+            new_password: document.getElementById('resetNewPass').value
+          })
+        });
+        document.getElementById('tabLogin').click();
+        toast('Password updated! Please log in.');
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    };
+
+    document.getElementById('openSettingsBtn').onclick = () => {
+      document.getElementById('settingsEmail').textContent = state.user?.email || '';
+      if (state.user?.model_photo) {
+        document.getElementById('modelPhotoPreview').src = state.user.model_photo;
+        document.getElementById('modelPhotoPreview').classList.remove('hidden');
+      }
+      document.getElementById('settingsModal').classList.remove('hidden');
+      document.getElementById('settingsModal').classList.add('flex');
+    };
+    document.getElementById('closeSettingsBtn').onclick = () => document.getElementById('settingsModal').classList.add('hidden');
+    document.getElementById('modelPhotoInput').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        state.pendingModelPhoto = ev.target.result;
+        document.getElementById('modelPhotoPreview').src = ev.target.result;
+        document.getElementById('modelPhotoPreview').classList.remove('hidden');
+      };
+      r.readAsDataURL(f);
+    };
+    document.getElementById('saveSettingsBtn').onclick = async () => {
+      const body = {};
+      const tok = document.getElementById('hfTokenInput').value.trim();
+      if (tok) body.hf_token = tok;
+      if (state.pendingModelPhoto) body.model_photo = state.pendingModelPhoto;
+      await api('/api/profile', { method: 'POST', body: JSON.stringify(body) });
+      await checkAuth();
+      document.getElementById('settingsModal').classList.add('hidden');
+      toast('Saved!');
+    };
+    document.getElementById('logoutBtn').onclick = async () => {
+      await api('/api/logout', { method: 'POST' });
+      document.getElementById('settingsModal').classList.add('hidden');
+      checkAuth();
+    };
+
+    let stream = null;
+    let camTimer = null;
+    function stopCam() {
+      clearInterval(camTimer);
+      document.getElementById('selfieCountdown').classList.add('hidden');
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      document.getElementById('cameraViewWrap').classList.add('hidden');
+    }
+    async function openCamMode(facingMode) {
+      stopCam();
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode } });
+        document.getElementById('cameraVideo').srcObject = stream;
+        document.getElementById('cameraViewWrap').classList.remove('hidden');
+        document.getElementById('cameraViewWrap').classList.add('flex');
+        if (facingMode === 'user') startSelfieTimer();
+      } catch (e) { toast('Camera unavailable — use Upload'); }
+    }
+    function snapFromVideo() {
+      const v = document.getElementById('cameraVideo'), c = document.getElementById('cameraCanvas');
+      if (!v.videoWidth) return;
+      c.width = v.videoWidth; c.height = v.videoHeight;
+      c.getContext('2d').drawImage(v, 0, 0);
+      const rawUrl = c.toDataURL('image/jpeg', 0.88);
+      stopCam();
+      setPreview(rawUrl, true);
+    }
+    function startSelfieTimer() {
+      clearInterval(camTimer);
+      let secs = 3;
+      const cd = document.getElementById('selfieCountdown');
+      cd.textContent = secs;
+      cd.classList.remove('hidden');
+      camTimer = setInterval(() => {
+        secs -= 1;
+        if (secs <= 0) {
+          clearInterval(camTimer);
+          cd.classList.add('hidden');
+          snapFromVideo();
+        } else {
+          cd.textContent = secs;
+        }
+      }, 1000);
+    }
+    document.getElementById('openAddBtn').onclick = () => {
+      state.uploadedDataUrl = null;
+      document.getElementById('photoPreviewWrap').classList.add('hidden');
+      document.getElementById('photoPlaceholder').classList.remove('hidden');
+      document.getElementById('guessBox').classList.add('hidden');
+      document.getElementById('addModal').classList.remove('hidden');
+      document.getElementById('addModal').classList.add('flex');
+    };
+    document.getElementById('closeAddBtn').onclick = () => { stopCam(); document.getElementById('addModal').classList.add('hidden'); };
+    document.getElementById('stopCameraBtn').onclick = stopCam;
+    document.getElementById('openSelfieBtn').onclick = () => openCamMode('user');
+    document.getElementById('openCameraBtn').onclick = () => openCamMode('environment');
+    document.getElementById('capturePhotoBtn').onclick = snapFromVideo;
+    document.getElementById('timerCaptureBtn').onclick = startSelfieTimer;
+    document.getElementById('photoInput').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = ev => setPreview(ev.target.result, true); r.readAsDataURL(f);
+    };
+    async function setPreview(url, autoCleanBg = false) {
+      state.uploadedDataUrl = url;
+      document.getElementById('photoPreviewImg').src = url;
+      document.getElementById('photoPreviewWrap').classList.remove('hidden');
+      document.getElementById('photoPreviewWrap').classList.add('flex');
+      document.getElementById('photoPlaceholder').classList.add('hidden');
+      const def = state.tab === 'books' ? 'book' : state.tab === 'stationery' ? 'notebook' : state.tab === 'watches' ? 'watch' : state.tab === 'footwear' ? 'footwear' : 'top';
+      pickGuess(def);
+      if (autoCleanBg) {
+        document.getElementById('guessDetail').textContent = 'Removing background...';
+        try {
+          const res = await api('/api/remove-bg', { method: 'POST', body: JSON.stringify({ img: url }) });
+          state.uploadedDataUrl = res.image;
+          document.getElementById('photoPreviewImg').src = res.image;
+          document.getElementById('guessDetail').textContent = res.cleaned ? `Background removed · Goes into ${state.guess.cat}` : `Goes into ${state.guess.cat}`;
+        } catch (e) {
+          document.getElementById('guessDetail').textContent = `Goes into ${state.guess.cat}`;
+        }
+      }
+    }
+    function pickGuess(optId) {
+      const o = OPTIONS.find(x => x.id === optId) || OPTIONS[0];
+      state.guess = o;
+      document.getElementById('guessHeadline').textContent = `${o.label}`;
+      document.getElementById('guessDetail').textContent = `Goes into ${o.cat}`;
+      document.getElementById('correctionPanel').innerHTML = OPTIONS.map(x => `<button type="button" data-action="set-guess" data-opt="${x.id}" class="px-2.5 py-1 rounded-full text-[11px] font-bold ${x.id === o.id ? 'bg-[#5d916b] text-white' : 'bg-white border border-[#cde3d2] text-[#4d7c59]'}">${x.label}</button>`).join('');
+      document.getElementById('guessBox').classList.remove('hidden');
+    }
+    document.getElementById('toggleCorrectBtn').onclick = () => document.getElementById('correctionPanel').classList.toggle('hidden');
+    document.getElementById('confirmSaveBtn').onclick = async () => {
+      if (!state.uploadedDataUrl || !state.guess) return;
+      await api('/api/items', {
+        method: 'POST',
+        body: JSON.stringify({ category: state.guess.cat, sub: state.guess.sub, name: state.guess.label.split(' / ')[0], img: state.uploadedDataUrl })
+      });
+      document.getElementById('addModal').classList.add('hidden');
+      state.tab = state.guess.cat;
+      await loadItems();
+      toast('Saved!');
+    };
+
+    document.addEventListener('click', async e => {
+      const nav = e.target.closest('.nav-btn');
+      if (nav) { state.tab = nav.dataset.tab; render(); return; }
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const act = el.dataset.action;
+      if (act === 'set-guess') pickGuess(el.dataset.opt);
+      else if (act === 'delete-item') { await api(`/api/items/${el.dataset.id}`, { method: 'DELETE' }); await loadItems(); }
+      else if (act === 'tryon-item') runTryOn(Number(el.dataset.id));
+      else if (act === 'tryon-random') runTryOn(null);
+      else if (act === 'cycle-shelf') {
+        const item = state.items.find(i => i.id == el.dataset.id);
+        const order = ['To Read', 'Reading', 'Finished', 'Lent Out'];
+        const next = order[(order.indexOf(item.shelf) + 1) % order.length];
+        await api(`/api/items/${item.id}`, { method: 'PATCH', body: JSON.stringify({ shelf: next }) });
+        await loadItems();
+      } else if (act === 'cycle-stock') {
+        const item = state.items.find(i => i.id == el.dataset.id);
+        const order = ['Full', 'Low', 'Empty'];
+        const next = order[(order.indexOf(item.stock) + 1) % order.length];
+        await api(`/api/items/${item.id}`, { method: 'PATCH', body: JSON.stringify({ stock: next }) });
+        await loadItems();
+      }
+    });
+    document.getElementById('closeTryonBtn').onclick = () => document.getElementById('tryonModal').classList.add('hidden');
+    document.getElementById('regenTryonBtn').onclick = () => runTryOn(null);
+
+    checkAuth();
+  </script>
+</body>
+</html>
