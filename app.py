@@ -8,7 +8,7 @@ from flask import Flask, jsonify, render_template, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__,
-           templates_folder=".")
+           template_folder=".")
 app.secret_key = os.environ.get("SECRET_KEY", "mykit-dev-secret-change-me")
 DB_PATH = os.path.join(os.path.dirname(__file__), "mykit.db")
 
